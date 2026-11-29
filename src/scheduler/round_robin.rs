@@ -1,6 +1,7 @@
 use crate::{
     error::{Error, Result},
     scheduler::{context::Context, lifecycle::idle, state::State, switch::Switch, task::Task},
+    syscall,
 };
 
 #[derive(Debug)]
@@ -71,6 +72,8 @@ impl<const N: usize> RoundRobin<N> {
             let next_task = next_task.expect("Next task must exist");
 
             self.current = next;
+
+            syscall::stack::set_kernel_stack(next_task.kernel_stack.top());
 
             if let Some(current_task) = current_task {
                 current_task.state = State::Ready;

@@ -1,6 +1,8 @@
-// pub mod dispatch;
+pub mod dispatch;
 pub mod entry;
-// pub mod handlers;
+pub mod frame;
+pub mod handlers;
+pub mod stack;
 
 use x86_64::{
     VirtAddr,

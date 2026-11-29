@@ -5,7 +5,7 @@ use elf::{
     file::Class::ELF64,
 };
 use x86_64::{
-    PrivilegeLevel, VirtAddr,
+    VirtAddr,
     registers::control::Cr3,
     structures::paging::{
         FrameAllocator, Mapper, Page, PageSize, PageTable, PageTableFlags, Size4KiB,
@@ -25,14 +25,8 @@ use crate::{
 #[derive(Debug)]
 pub struct Task {
     pub(crate) context: Context,
-
-    #[allow(dead_code)]
     pub(crate) kernel_stack: Stack,
-
     pub state: State,
-
-    #[allow(dead_code)]
-    pub privilege: PrivilegeLevel, // Either ring 0 or ring 3
 }
 
 impl Task {
@@ -73,25 +67,19 @@ impl Task {
         let context = Context::new(rsp.as_u64(), cr3.as_u64());
         let kernel_stack = Stack::alloc().expect("Failed to allocate kernel stack");
         let state = State::Ready;
-        let privilege = PrivilegeLevel::Ring0;
 
         Self {
             context,
             kernel_stack,
             state,
-            privilege,
         }
     }
 
-    pub fn from_elf(elf_data: ElfBytes<LittleEndian>, privilege: PrivilegeLevel) -> Result<Self> {
+    pub fn from_elf(elf_data: ElfBytes<LittleEndian>) -> Result<Self> {
         info!(
             "Loading ELF binary (entry point: {:#x})",
             elf_data.ehdr.e_entry
         );
-
-        if privilege == PrivilegeLevel::Ring1 || privilege == PrivilegeLevel::Ring2 {
-            return Err(Error::UnsupportedPrivilege);
-        }
 
         let ehdr = elf_data.ehdr;
         if ehdr.e_type != ET_EXEC || ehdr.class != ELF64 || ehdr.e_machine != EM_X86_64 {
@@ -264,7 +252,6 @@ impl Task {
                 context,
                 kernel_stack,
                 state,
-                privilege,
             })
         } else {
             Err(Error::MissingProgramHeaders)
