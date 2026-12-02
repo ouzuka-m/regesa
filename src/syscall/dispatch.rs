@@ -1,7 +1,10 @@
-use crate::syscall::frame::SyscallFrame;
+use crate::syscall::{frame::SyscallFrame, handlers::sys_exit};
 
-#[unsafe(no_mangle)]
-#[unsafe(naked)]
 pub extern "C" fn dispatch(frame: &mut SyscallFrame) {
-    core::arch::naked_asm!("ret")
+    let result = match frame.rax {
+        0 => sys_exit(frame),
+        _ => 1,
+    };
+
+    frame.rax = result;
 }

@@ -3,8 +3,7 @@ global _start
 
 section .text
     _start:
-        syscall
-        jmp loop
+        mov rax, 0
+        mov rdi, 0
 
-    loop:
-        jmp loop
+        syscall

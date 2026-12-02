@@ -17,7 +17,11 @@ use crate::{
     error::{Error, Result},
     info,
     memory::{address::PhysExt, allocator, mapper, stack::Stack},
-    scheduler::{context::Context, rflags::RFLAGS, state::State},
+    scheduler::{
+        context::{self, Context},
+        rflags::RFLAGS,
+        state::State,
+    },
     warn,
     x86_64::gdt,
 };
@@ -31,47 +35,40 @@ pub struct Task {
 
 impl Task {
     pub fn from_entry(entry: fn() -> !) -> Self {
-        let stack = Stack::alloc().expect("Failed to allocate stack for kernel task");
-        let mut rsp = stack.top();
+        let kernel_stack = Stack::alloc().expect("Failed to allocate kernel stack");
+        let mut rsp = kernel_stack.top();
 
         let selectors = gdt::selectors();
 
-        rsp -= 8;
         unsafe {
-            *(rsp.as_mut_ptr()) = selectors.kernel_data.0;
-        }
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = selectors.kernel_data.0 as u64;
 
-        rsp -= 8;
-        unsafe {
-            *(rsp.as_mut_ptr()) = stack.top();
-        }
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = kernel_stack.top().as_u64();
 
-        rsp -= 8;
-        unsafe {
-            *(rsp.as_mut_ptr()) = RFLAGS;
-        }
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = RFLAGS;
 
-        rsp -= 8;
-        unsafe {
-            *(rsp.as_mut_ptr()) = selectors.kernel_code.0;
-        }
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = selectors.kernel_code.0 as u64;
 
-        rsp -= 8;
-        unsafe {
-            *(rsp.as_mut_ptr()) = entry as usize;
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = entry as usize as u64;
+
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = context::task_entry_trampoline as *const () as u64;
         }
 
         let (current_frame, _) = Cr3::read();
         let cr3 = current_frame.start_address();
 
         let context = Context::new(rsp.as_u64(), cr3.as_u64());
-        let kernel_stack = Stack::alloc().expect("Failed to allocate kernel stack");
-        let state = State::Ready;
 
         Self {
             context,
             kernel_stack,
-            state,
+            state: State::Ready,
         }
     }
 
@@ -205,40 +202,34 @@ impl Task {
 
             let entry: extern "C" fn() = unsafe { core::mem::transmute(ehdr.e_entry) };
 
-            let stack = Stack::alloc()?;
+            let kernel_stack = Stack::alloc()?;
             let user_stack = Stack::alloc()?;
 
             let selectors = gdt::selectors();
 
-            let mut rsp = stack.top();
+            let mut rsp = kernel_stack.top();
 
-            rsp -= 8;
             unsafe {
-                *(rsp.as_mut_ptr()) = selectors.user_data.0;
-            }
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = selectors.user_data.0 as u64;
 
-            rsp -= 8;
-            unsafe {
-                *(rsp.as_mut_ptr()) = user_stack.top();
-            }
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = user_stack.top().as_u64();
 
-            rsp -= 8;
-            unsafe {
-                *(rsp.as_mut_ptr()) = RFLAGS;
-            }
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = RFLAGS;
 
-            rsp -= 8;
-            unsafe {
-                *(rsp.as_mut_ptr()) = selectors.user_code.0;
-            }
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = selectors.user_code.0 as u64;
 
-            rsp -= 8;
-            unsafe {
-                *(rsp.as_mut_ptr()) = entry as usize;
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = entry as usize as u64;
+
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = context::task_entry_trampoline as *const () as u64;
             }
 
             let context = Context::new(rsp.as_u64(), new_frame_addr.as_u64());
-            let kernel_stack = Stack::alloc().expect("Failed to allocate kernel stack");
             let state = State::Ready;
 
             info!(

@@ -11,7 +11,6 @@ use x86_64::instructions::interrupts;
 /// Keeps the CPU halted while interrupts are enabled to wait for work without busy-waiting.
 /// Designed to always occupy index 0 in the scheduler task array.
 pub fn idle() -> ! {
-    // TODO: deallocate memory and clear the dead tasks
     loop {
         interrupts::enable_and_hlt();
     }
