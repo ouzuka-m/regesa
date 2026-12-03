@@ -41,7 +41,7 @@ static SCHEDULER_ACTIVE: AtomicBool = AtomicBool::new(false);
 
 /// Activates the scheduler, allowing calls to [`schedule`] to perform task switching.
 pub fn activate() {
-    SCHEDULER_ACTIVE.store(true, Ordering::Release);
+    SCHEDULER_ACTIVE.store(true, Ordering::Relaxed);
 }
 
 /// Triggers a scheduling pass.
@@ -50,7 +50,7 @@ pub fn activate() {
 /// for the next [`Switch`] action and executes the corresponding context transition
 /// via [`context::launch`] or [`context::switch`].
 pub fn schedule() {
-    if !SCHEDULER_ACTIVE.load(Ordering::Acquire) {
+    if !SCHEDULER_ACTIVE.load(Ordering::Relaxed) {
         return;
     }
 
