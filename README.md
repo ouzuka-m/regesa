@@ -73,11 +73,6 @@ Compiles the kernel in debug mode and creates `regesa.iso`.
 
 Compiles the kernel with optimizations and creates `regesa.iso`.
 
-Both scripts will:
-1. Pack `initramfs/` into `iso/boot/initramfs.tar`
-2. Compile the kernel ELF binary
-3. Generate a bootable ISO with Limine
-
 ## Running with QEMU
 
 After building, launch the ISO with QEMU + OVMF:
@@ -108,44 +103,7 @@ qemu-system-x86_64 \
 > - Arch Linux — `/usr/share/edk2/x64/OVMF.fd`
 > - Ubuntu/Debian — `/usr/share/OVMF/OVMF_CODE.fd`
 
-## Kernel Boot Sequence
-
-1. **Bootloader Hand-off (Limine)**: The firmware loads Limine, which fulfills the static requests in [`src/boot/requests.rs`](src/boot/requests.rs) (HHDM offset, memory map, RSDP, framebuffer, and boot modules), switches the CPU to 64-bit long mode, and jumps to `_start`.
-2. **Early CPU Architecture**: Disables CPU interrupts (`cli`), initializes COM1 UART serial output for logging, configures the Global Descriptor Table (GDT) and Task State Segment (TSS) with dedicated Interrupt Stack Table (IST) stacks, and loads the Interrupt Descriptor Table (IDT).
-3. **Memory Management**: Constructs the virtual memory page mapper via HHDM from `CR3`, builds a bitmap-based physical frame allocator from the memory map, maps 1 MiB of pages starting at `0xFFFF_9000_0000_0000`, and initializes the buddy heap allocator.
-4. **Drivers & Interrupt Routing**: Parses ACPI tables from RSDP, disables legacy 8259 PICs, initializes the High Precision Event Timer (HPET), enables the Local APIC, calibrates and arms the TSC-Deadline timer, and routes PS/2 keyboard IRQs through the I/O APIC.
-5. **Jump to Init Program**: Parses `initramfs.tar` (USTAR module) via TarFS, displays system hardware information and CPU brand on the framebuffer, triggers QEMU debug-exit (for automated CI testing), executes init program (`/bin/init.bin`), prints the prompt (`$ `), activates scheduler, and enters idle loop (`lt`).
-
-## Directory Layout
-
-```
-regesa/
-├── iso/            ISO structure with Limine bootloader binaries
-├── initramfs/      Root filesystem files packed into initramfs
-├── scripts/        Build & environment setup scripts (build.sh)
-├── src/              Kernel source code
-│   ├── boot/         Boot initialization
-│   ├── config/       Kernel configuration & memory metadata
-│   ├── display/      Framebuffer and text rendering
-│   ├── drivers/      Device drivers
-│   ├── fs/           Filesystems
-│   ├── log/          Kernel logging
-│   ├── memory/       Frame allocator, mapper, heap
-│   ├── process/      ELF loader & process spawning
-│   ├── qemu/         QEMU integration utilities
-│   ├── scheduler/    Scheduler and task management
-│   ├── syscall/      System call entry and handlers
-│   ├── x86_64/       x86_64 arch-specific code
-│   ├── error.rs       Unified kernel error types
-│   └── main.rs       Kernel entry point
-├── targets/        Custom target specification (x86_64-unknown-none.json)
-├── linker.ld       Linker script for kernel section layout
-├── Cargo.toml      Package manifest and dependencies
-├── README.md
-└── rust-toolchain.toml  Pinned nightly Rust toolchain
-```
-
-## Contributing — We Need You!
+## Contributing
 
 Regesa is an ambitious, experimental kernel under active development. Building an operating system from the ground up is a huge challenge, and **we need your help to make it rock solid**. Whether you are an experienced systems hacker or exploring OS development in Rust for the first time, there are plenty of high-impact areas where you can jump in right away:
 
