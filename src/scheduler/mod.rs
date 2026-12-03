@@ -65,6 +65,10 @@ pub fn schedule() {
     }
 }
 
+pub fn retire_current() {
+    SCHEDULER.lock().retire_current();
+}
+
 /// Initializes the global task scheduler instance.
 pub fn init() {
     LazyLock::force(&SCHEDULER);

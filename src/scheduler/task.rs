@@ -17,38 +17,59 @@ use crate::{
     error::{Error, Result},
     info,
     memory::{address::PhysExt, allocator, mapper, stack::Stack},
-    scheduler::{context::Context, lifecycle::exit, rflags::RFLAGS, state::State},
+    scheduler::{
+        context::{self, Context},
+        rflags::RFLAGS,
+        state::State,
+    },
     warn,
+    x86_64::gdt,
 };
 
 #[derive(Debug)]
 pub struct Task {
-    pub context: Context,
+    pub(crate) context: Context,
+    pub(crate) kernel_stack: Stack,
     pub state: State,
 }
 
 impl Task {
     pub fn from_entry(entry: fn() -> !) -> Self {
-        let stack = Stack::alloc().expect("Failed to allocate stack for kernel task");
-        let mut rsp = stack.top();
+        let kernel_stack = Stack::alloc().expect("Failed to allocate kernel stack");
+        let mut rsp = kernel_stack.top();
 
-        rsp -= 8;
-        unsafe {
-            *(rsp.as_mut_ptr()) = entry as usize;
-        }
+        let selectors = gdt::selectors();
 
-        rsp -= 8;
         unsafe {
-            *(rsp.as_mut_ptr()) = RFLAGS as usize;
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = selectors.kernel_data.0 as u64;
+
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = kernel_stack.top().as_u64();
+
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = RFLAGS;
+
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = selectors.kernel_code.0 as u64;
+
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = entry as usize as u64;
+
+            rsp -= 8;
+            *(rsp.as_mut_ptr::<u64>()) = context::task_entry_trampoline as *const () as u64;
         }
 
         let (current_frame, _) = Cr3::read();
         let cr3 = current_frame.start_address();
 
         let context = Context::new(rsp.as_u64(), cr3.as_u64());
-        let state = State::Ready;
 
-        Self { context, state }
+        Self {
+            context,
+            kernel_stack,
+            state: State::Ready,
+        }
     }
 
     pub fn from_elf(elf_data: ElfBytes<LittleEndian>) -> Result<Self> {
@@ -181,22 +202,31 @@ impl Task {
 
             let entry: extern "C" fn() = unsafe { core::mem::transmute(ehdr.e_entry) };
 
-            let stack = Stack::alloc()?;
-            let mut rsp = stack.top();
+            let kernel_stack = Stack::alloc()?;
+            let user_stack = Stack::alloc()?;
 
-            rsp -= 8;
-            unsafe {
-                *(rsp.as_mut_ptr()) = (exit::exit as fn() -> !) as usize;
-            }
+            let selectors = gdt::selectors();
 
-            rsp -= 8;
-            unsafe {
-                *(rsp.as_mut_ptr()) = entry as usize;
-            }
+            let mut rsp = kernel_stack.top();
 
-            rsp -= 8;
             unsafe {
-                *(rsp.as_mut_ptr()) = RFLAGS as usize;
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = selectors.user_data.0 as u64;
+
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = user_stack.top().as_u64();
+
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = RFLAGS;
+
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = selectors.user_code.0 as u64;
+
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = entry as usize as u64;
+
+                rsp -= 8;
+                *(rsp.as_mut_ptr::<u64>()) = context::task_entry_trampoline as *const () as u64;
             }
 
             let context = Context::new(rsp.as_u64(), new_frame_addr.as_u64());
@@ -209,7 +239,11 @@ impl Task {
                 new_frame_addr.as_u64()
             );
 
-            Ok(Self { context, state })
+            Ok(Self {
+                context,
+                kernel_stack,
+                state,
+            })
         } else {
             Err(Error::MissingProgramHeaders)
         }

@@ -42,6 +42,11 @@ impl core::fmt::Debug for Context {
 }
 
 #[unsafe(naked)]
+pub unsafe extern "C" fn task_entry_trampoline() {
+    core::arch::naked_asm!("iretq");
+}
+
+#[unsafe(naked)]
 pub unsafe extern "C" fn launch(ctx: *const Context) {
     core::arch::naked_asm!(
         "
@@ -56,8 +61,6 @@ pub unsafe extern "C" fn launch(ctx: *const Context) {
         mov rdx, [rdi + 56]
         mov cr3, rdx
 
-        popfq
-
         ret
         ",
     );
@@ -67,8 +70,6 @@ pub unsafe extern "C" fn launch(ctx: *const Context) {
 pub unsafe extern "C" fn switch(old: *mut Context, new: *const Context) {
     core::arch::naked_asm!(
         "
-        pushfq
-
         mov [rdi + 0], r15
         mov [rdi + 8], r14
         mov [rdi + 16], r13
@@ -89,15 +90,12 @@ pub unsafe extern "C" fn switch(old: *mut Context, new: *const Context) {
         mov rax, cr3
 
         cmp rax, rdx
-        jne 1f
-        jmp 2f
+        je 1f
+
+        mov cr3, rdx
+        jmp 1f
 
         1:
-            mov cr3, rdx
-            jmp 2f
-
-        2:
-            popfq
             ret
         ",
     );
