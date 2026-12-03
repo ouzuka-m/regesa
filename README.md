@@ -134,6 +134,7 @@ regesa/
 │   ├── process/      ELF loader & process spawning
 │   ├── qemu/         QEMU integration utilities
 │   ├── scheduler/    Scheduler and task management
+│   ├── syscall/      System call entry and handlers
 │   ├── x86_64/       x86_64 arch-specific code
 │   ├── error.rs       Unified kernel error types
 │   └── main.rs       Kernel entry point
