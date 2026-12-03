@@ -8,5 +8,5 @@ pub static KERNEL_RSP: AtomicU64 = AtomicU64::new(0);
 pub static USER_RSP: AtomicU64 = AtomicU64::new(0);
 
 pub fn set_kernel_stack(top: VirtAddr) {
-    KERNEL_RSP.store(top.as_u64(), Ordering::Relaxed);
+    KERNEL_RSP.store(top.as_u64(), Ordering::Release);
 }
