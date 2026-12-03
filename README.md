@@ -164,4 +164,11 @@ Ready to contribute? Check out [CONTRIBUTING.md](CONTRIBUTING.md) for our detail
 
 ## License
 
-Regesa is licensed under the [GNU General Public License v2.0 (GPL-2.0)](LICENSE).
+Regesa and all of its components are licensed under the **GNU General Public License v2.0** (`GPL-2.0-only`) **AND** the **MIT License** (`MIT`).
+
+You must comply with the terms of **both** licenses simultaneously when using, modifying, or distributing any part of this software:
+
+* **GNU General Public License, Version 2.0** — see [LICENSE](LICENSE)
+* **MIT License** — see [LICENSE-MIT](LICENSE-MIT)
+
+In accordance with these terms, any derivative work or distribution must remain open-source under the GPLv2 while preserving all original copyright and permission notices required by the MIT License.
