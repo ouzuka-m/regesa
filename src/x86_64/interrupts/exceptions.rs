@@ -12,8 +12,8 @@ use x86_64::{
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn divide_error(_: InterruptStackFrame) {
-    panic!("Divide Error (#DE)");
+pub extern "x86-interrupt" fn divide_error(frame: InterruptStackFrame) {
+    panic!("Divide Error (#DE)\n{frame:#?}");
 }
 
 /// Vector 1: Debug (#DB)
@@ -25,8 +25,8 @@ pub extern "x86-interrupt" fn divide_error(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn debug(_: InterruptStackFrame) {
-    panic!("Debug (#DB)");
+pub extern "x86-interrupt" fn debug(frame: InterruptStackFrame) {
+    panic!("Debug (#DB)\n{frame:#?}");
 }
 
 /// Vector 2: Non-Maskable Interrupt (#NMI)
@@ -39,8 +39,8 @@ pub extern "x86-interrupt" fn debug(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics to stop execution.
-pub extern "x86-interrupt" fn non_maskable_interrupt(_: InterruptStackFrame) {
-    panic!("Non-Maskable Interrupt (#NMI)");
+pub extern "x86-interrupt" fn non_maskable_interrupt(frame: InterruptStackFrame) {
+    panic!("Non-Maskable Interrupt (#NMI)\n{frame:#?}");
 }
 
 /// Vector 3: Breakpoint (#BP)
@@ -52,8 +52,8 @@ pub extern "x86-interrupt" fn non_maskable_interrupt(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn breakpoint(_: InterruptStackFrame) {
-    panic!("Breakpoint (#BP)");
+pub extern "x86-interrupt" fn breakpoint(frame: InterruptStackFrame) {
+    panic!("Breakpoint (#BP)\n{frame:#?}");
 }
 
 /// Vector 4: Overflow (#OF)
@@ -65,8 +65,8 @@ pub extern "x86-interrupt" fn breakpoint(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn overflow(_: InterruptStackFrame) {
-    panic!("Overflow (#OF)");
+pub extern "x86-interrupt" fn overflow(frame: InterruptStackFrame) {
+    panic!("Overflow (#OF)\n{frame:#?}");
 }
 
 /// Vector 5: Bound Range Exceeded (#BR)
@@ -78,8 +78,8 @@ pub extern "x86-interrupt" fn overflow(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn bound_range_exceeded(_: InterruptStackFrame) {
-    panic!("Bound Range Exceeded (#BR)");
+pub extern "x86-interrupt" fn bound_range_exceeded(frame: InterruptStackFrame) {
+    panic!("Bound Range Exceeded (#BR)\n{frame:#?}");
 }
 
 /// Vector 6: Invalid Opcode (#UD)
@@ -91,8 +91,8 @@ pub extern "x86-interrupt" fn bound_range_exceeded(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn invalid_opcode(_: InterruptStackFrame) {
-    panic!("Invalid Opcode (#UD)");
+pub extern "x86-interrupt" fn invalid_opcode(frame: InterruptStackFrame) {
+    panic!("Invalid Opcode (#UD)\n{frame:#?}");
 }
 
 /// Vector 7: Device Not Available (#NM)
@@ -104,8 +104,8 @@ pub extern "x86-interrupt" fn invalid_opcode(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn device_not_available(_: InterruptStackFrame) {
-    panic!("Device Not Available (#NM)");
+pub extern "x86-interrupt" fn device_not_available(frame: InterruptStackFrame) {
+    panic!("Device Not Available (#NM)\n{frame:#?}");
 }
 
 /// Vector 8: Double Fault (#DF)
@@ -118,8 +118,8 @@ pub extern "x86-interrupt" fn device_not_available(_: InterruptStackFrame) {
 /// # Behavior
 /// This handler diverges (`-> !`) and panics, halting the system. It runs on a dedicated stack
 /// to prevent stack overflows from causing a triple fault (which would reboot the machine).
-pub extern "x86-interrupt" fn double_fault(_: InterruptStackFrame, _: u64) -> ! {
-    panic!("Double Fault (#DF)");
+pub extern "x86-interrupt" fn double_fault(frame: InterruptStackFrame, code: u64) -> ! {
+    panic!("Double Fault (#DF) with code {code}\n{frame:#?}");
 }
 
 /// Vector 10: Invalid TSS (#TS)
@@ -131,8 +131,8 @@ pub extern "x86-interrupt" fn double_fault(_: InterruptStackFrame, _: u64) -> ! 
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn invalid_tss(_: InterruptStackFrame, _: u64) {
-    panic!("Invalid TSS (#TS)");
+pub extern "x86-interrupt" fn invalid_tss(frame: InterruptStackFrame, code: u64) {
+    panic!("Invalid TSS (#TS) with code {code}\n{frame:#?}");
 }
 
 /// Vector 11: Segment Not Present (#NP)
@@ -144,8 +144,8 @@ pub extern "x86-interrupt" fn invalid_tss(_: InterruptStackFrame, _: u64) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn segment_not_present(_: InterruptStackFrame, _: u64) {
-    panic!("Segment Not Present (#NP)");
+pub extern "x86-interrupt" fn segment_not_present(frame: InterruptStackFrame, code: u64) {
+    panic!("Segment Not Present (#NP) with code {code}\n{frame:#?}");
 }
 
 /// Vector 12: Stack-Segment Fault (#SS)
@@ -157,8 +157,8 @@ pub extern "x86-interrupt" fn segment_not_present(_: InterruptStackFrame, _: u64
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn stack_segment_fault(_: InterruptStackFrame, _: u64) {
-    panic!("Stack Segment Fault (#SS)");
+pub extern "x86-interrupt" fn stack_segment_fault(frame: InterruptStackFrame, code: u64) {
+    panic!("Stack Segment Fault (#SS) with code {code}\n{frame:#?}");
 }
 
 /// Vector 13: General Protection Fault (#GP)
@@ -171,8 +171,8 @@ pub extern "x86-interrupt" fn stack_segment_fault(_: InterruptStackFrame, _: u64
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn general_protection_fault(_: InterruptStackFrame, _: u64) {
-    panic!("General Protection Fault (#GP)");
+pub extern "x86-interrupt" fn general_protection_fault(frame: InterruptStackFrame, code: u64) {
+    panic!("General Protection Fault (#GP) with code {code}\n{frame:#?}");
 }
 
 /// Vector 14: Page Fault (#PF)
@@ -187,13 +187,12 @@ pub extern "x86-interrupt" fn general_protection_fault(_: InterruptStackFrame, _
 ///
 /// # TODO
 /// Implement page fault resolution by dynamically allocating a new page.
-pub extern "x86-interrupt" fn page_fault(_: InterruptStackFrame, error: PageFaultErrorCode) {
+pub extern "x86-interrupt" fn page_fault(frame: InterruptStackFrame, code: PageFaultErrorCode) {
     // TODO: Handle page fault by allocating a new page.
     let faulting_address = Cr2::read_raw();
 
     panic!(
-        "Page Fault (#PF) at {faulting_address:#x} with code {:#?}",
-        error
+        "Page Fault (#PF) with faulting address {faulting_address:#x} and with code {code:#?}\n{frame:#?}",
     );
 }
 
@@ -206,8 +205,8 @@ pub extern "x86-interrupt" fn page_fault(_: InterruptStackFrame, error: PageFaul
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn x87_floating_point(_: InterruptStackFrame) {
-    panic!("x87 Floating-Point Exception (#MF)");
+pub extern "x86-interrupt" fn x87_floating_point(frame: InterruptStackFrame) {
+    panic!("x87 Floating-Point Exception (#MF)\n{frame:#?}");
 }
 
 /// Vector 17: Alignment Check (#AC)
@@ -219,8 +218,8 @@ pub extern "x86-interrupt" fn x87_floating_point(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn alignment_check(_: InterruptStackFrame, _: u64) {
-    panic!("Alignment Check (#AC)");
+pub extern "x86-interrupt" fn alignment_check(frame: InterruptStackFrame, code: u64) {
+    panic!("Alignment Check (#AC) with code {code}\n{frame:#?}");
 }
 
 /// Vector 18: Machine Check (#MC)
@@ -231,8 +230,8 @@ pub extern "x86-interrupt" fn alignment_check(_: InterruptStackFrame, _: u64) {
 ///
 /// # Behavior
 /// This handler diverges (`-> !`) and panics, halting execution on a dedicated stack.
-pub extern "x86-interrupt" fn machine_check_exception(_: InterruptStackFrame) -> ! {
-    panic!("Machine Check Exception (#MC)");
+pub extern "x86-interrupt" fn machine_check_exception(frame: InterruptStackFrame) -> ! {
+    panic!("Machine Check Exception (#MC)\n{frame:#?}");
 }
 
 /// Vector 19: SIMD Floating-Point Exception (#XM)
@@ -244,8 +243,8 @@ pub extern "x86-interrupt" fn machine_check_exception(_: InterruptStackFrame) ->
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn simd_floating_point(_: InterruptStackFrame) {
-    panic!("SIMD Floating-Point Exception (#XM)");
+pub extern "x86-interrupt" fn simd_floating_point(frame: InterruptStackFrame) {
+    panic!("SIMD Floating-Point Exception (#XM)\n{frame:#?}");
 }
 
 /// Vector 20: Virtualization Exception (#VE)
@@ -257,8 +256,8 @@ pub extern "x86-interrupt" fn simd_floating_point(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn virtualization_exception(_: InterruptStackFrame) {
-    panic!("Virtualization Exception (#VE)");
+pub extern "x86-interrupt" fn virtualization_exception(frame: InterruptStackFrame) {
+    panic!("Virtualization Exception (#VE)\n{frame:#?}");
 }
 
 /// Vector 21: Control Protection Exception (#CP)
@@ -270,8 +269,8 @@ pub extern "x86-interrupt" fn virtualization_exception(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn control_protection_exception(_: InterruptStackFrame, _: u64) {
-    panic!("Control Protection Exception (#CP)");
+pub extern "x86-interrupt" fn control_protection_exception(frame: InterruptStackFrame, code: u64) {
+    panic!("Control Protection Exception (#CP) with code {code}\n{frame:#?}");
 }
 
 /// Vector 28: Hypervisor Injection Exception (#HV)
@@ -282,8 +281,8 @@ pub extern "x86-interrupt" fn control_protection_exception(_: InterruptStackFram
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn hv_injection_exception(_: InterruptStackFrame) {
-    panic!("Hypervisor Injection Exception (#HV)");
+pub extern "x86-interrupt" fn hv_injection_exception(frame: InterruptStackFrame) {
+    panic!("Hypervisor Injection Exception (#HV)\n{frame:#?}");
 }
 
 /// Vector 29: VMM Communication Exception (#VC)
@@ -295,8 +294,8 @@ pub extern "x86-interrupt" fn hv_injection_exception(_: InterruptStackFrame) {
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn vmm_communication_exception(_: InterruptStackFrame, _: u64) {
-    panic!("VMM Communication Exception (#VC)");
+pub extern "x86-interrupt" fn vmm_communication_exception(frame: InterruptStackFrame, code: u64) {
+    panic!("VMM Communication Exception (#VC) with code {code}\n{frame:#?}");
 }
 
 /// Vector 30: Security Exception (#SX)
@@ -307,6 +306,6 @@ pub extern "x86-interrupt" fn vmm_communication_exception(_: InterruptStackFrame
 ///
 /// # Behavior
 /// Currently, this handler panics.
-pub extern "x86-interrupt" fn security_exception(_: InterruptStackFrame, _: u64) {
-    panic!("Security Exception (#SX)");
+pub extern "x86-interrupt" fn security_exception(frame: InterruptStackFrame, code: u64) {
+    panic!("Security Exception (#SX) with code {code}\n{frame:#?}");
 }
