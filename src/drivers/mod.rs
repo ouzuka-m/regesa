@@ -7,13 +7,16 @@ pub mod tsc_deadline;
 pub mod uart;
 
 use crate::{
-    drivers::apic::{ioapic, lapic},
+    drivers::{
+        acpi::platform::ACPI_PLATFORM,
+        apic::{ioapic, lapic},
+    },
     info,
 };
 use ::acpi::{HpetInfo, platform::InterruptModel};
 
 pub fn init() {
-    let acpi = acpi::init();
+    let acpi = &ACPI_PLATFORM;
 
     let InterruptModel::Apic(apic) = &acpi.interrupt_model else {
         panic!("Unsupported interrupt model, can't handle IRQs");
