@@ -1,4 +1,5 @@
 BITS 64
+DEFAULT REL
 
 section .rodata
     ro_magic: dq 0xCAFEBABEDEADC0DE
@@ -57,6 +58,7 @@ _start:
     jne .fail_test_4
 
     xor rdi, rdi
+    hlt
     jmp .do_exit
 
 .fail_test_1:
