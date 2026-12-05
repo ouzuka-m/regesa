@@ -71,17 +71,11 @@ extern "C" fn _start() -> ! {
     // Enable the syscalls
     syscall::init();
 
-    // Initialize the cooperative/preemptive task scheduler
-    scheduler::init();
-
-    // Enable CPU hardware interrupts for scheduling and timer ticks
-    interrupts::enable();
-
     info!("Kernel initialized successfully");
 
     qemu::exit::success();
 
-    info!("Executing `/bin/init` ...");
+    info!("Spawning `/bin/init` ...");
 
     let init = INITRAMFS
         .open("/bin/init")
@@ -91,7 +85,8 @@ extern "C" fn _start() -> ! {
 
     prompt!();
 
-    scheduler::activate();
+    // Enable CPU hardware interrupts for scheduling and timer ticks
+    interrupts::enable();
 
     loop {
         instructions::hlt();

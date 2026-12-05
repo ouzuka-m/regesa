@@ -27,7 +27,6 @@ pub mod state;
 pub mod switch;
 pub mod task;
 
-use core::sync::atomic::{AtomicBool, Ordering};
 use spin::{lazylock::LazyLock, mutex::Mutex};
 
 use self::{round_robin::RoundRobin, switch::Switch};
@@ -37,23 +36,12 @@ pub const N_TASKS: usize = 16;
 pub static SCHEDULER: LazyLock<Mutex<RoundRobin<N_TASKS>>> =
     LazyLock::new(|| Mutex::new(RoundRobin::new()));
 
-static SCHEDULER_ACTIVE: AtomicBool = AtomicBool::new(false);
-
-/// Activates the scheduler, allowing calls to [`schedule`] to perform task switching.
-pub fn activate() {
-    SCHEDULER_ACTIVE.store(true, Ordering::Release);
-}
-
 /// Triggers a scheduling pass.
 ///
 /// If scheduling is enabled via [`activate`], queries the underlying scheduler policy
 /// for the next [`Switch`] action and executes the corresponding context transition
 /// via [`context::launch`] or [`context::switch`].
 pub fn schedule() {
-    if !SCHEDULER_ACTIVE.load(Ordering::Relaxed) {
-        return;
-    }
-
     let switch = SCHEDULER.lock().prepare();
 
     unsafe {
@@ -67,9 +55,4 @@ pub fn schedule() {
 
 pub fn retire_current() {
     SCHEDULER.lock().retire_current();
-}
-
-/// Initializes the global task scheduler instance.
-pub fn init() {
-    LazyLock::force(&SCHEDULER);
 }
